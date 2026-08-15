@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "standalone",
+  serverExternalPackages: ["@langchain/core", "@langchain/langgraph", "@langchain/openai", "@langchain/ollama"],
 };
 
 export default nextConfig;

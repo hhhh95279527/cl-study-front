@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: travel
+      POSTGRES_PASSWORD: travel123
+      POSTGRES_DB: travel_agent
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://travel:travel123@db:5432/travel_agent
+      JWT_ACCESS_SECRET: a7f3c9e1b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a2c4e6b8d0f2a4c6e8f0a2b4
+      JWT_REFRESH_SECRET: d9f8e7c6b5a4938271605d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5
+      LLM_PROVIDER: deepseek
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      DEEPSEEK_MODEL: deepseek-chat
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
